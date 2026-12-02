@@ -14,6 +14,50 @@ It is written in Python using only the standard library. By default it reads the
 
 ---
 
+## How it works
+
+### Approach
+
+- **Stream, don't load.** The file is read line by line. Only a running total per campaign is kept in memory, and there are just 50 campaigns, so memory stays small however big the file is.
+- **Split the work across CPU cores.** The file is cut into pieces and each piece is processed by a separate worker process at the same time. Their partial totals are then added together.
+- **Keep numbers exact.** Spend is stored as whole micro-dollars (integers), and CTR/CPA are compared as exact fractions. Values are rounded only when written to the output.
+- **Skip bad rows, don't crash.** Invalid rows are skipped and counted by reason, and the counts are shown in the run summary.
+
+### Flow
+
+```
+ad_data.csv
+    │
+    ▼
+1. Read header ─────────► column positions + where the data starts
+    │
+    ▼
+2. Split into chunks ───► byte ranges, each starting at the beginning of a line
+    │
+    ├──► worker 1: parse rows, sum per campaign ──┐
+    ├──► worker 2: parse rows, sum per campaign ──┤
+    └──► worker N: parse rows, sum per campaign ──┤
+                                                  ▼
+3. Merge ───────────────► add the partial totals together
+    │
+    ▼
+4. Rank ────────────────► top 10 by CTR, top 10 by CPA
+    │
+    ▼
+5. Write ───────────────► top10_ctr.csv, top10_cpa.csv (+ summary on stderr)
+```
+
+1. **Read header.** Find each required column by name, so column order doesn't matter. Remember the byte position where the data starts.
+2. **Split and aggregate.** Divide the data into chunks: by default, 4 per worker. Each chunk ends exactly at a line break, so no row is cut in half or counted twice. Each worker reads its chunk, checks each row and adds it to its own per-campaign totals.
+3. **Merge.** The main process adds the workers' totals together.
+4. **Rank.**
+   - CTR = clicks ÷ impressions. Campaigns with zero impressions are left out.
+   - CPA = spend ÷ conversions. Campaigns with zero conversions are left out.
+   - Ties go to the lower `campaign_id`.
+5. **Write.** Round the values (2 decimal places for money, 4 for CTR, half-up). Write each file to a temporary file first, then rename it, so a failed run never leaves a half-written result.
+
+---
+
 ## Setup
 
 Requires Python 3.10 or newer. No packages are needed to run it.
@@ -61,6 +105,20 @@ If any rows are skipped, the summary also shows how many were skipped for each r
 - `1`: input or output error, such as a missing file, a bad header, an unwritable output folder, or a worker crash. A one-line message is printed with no traceback.
 - `2`: invalid arguments.
 - `130`: interrupted with Ctrl-C.
+
+### Docker
+
+The image contains only the app; nothing is installed, because it uses the standard library only. You provide the data by mounting a folder when you run the container.
+
+```bash
+docker build -t ad-aggregator .
+
+docker run --rm -v "$PWD:/data" ad-aggregator \
+  --input /data/ad_data.csv --output /data/results/
+```
+
+- The container behaves like the command itself: arguments after the image name go straight to `aggregator.py`. With no arguments it prints the help.
+- On Linux, add `--user "$(id -u):$(id -g)"` so the output files are owned by you rather than root.
 
 ## Output
 

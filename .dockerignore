@@ -1,0 +1,5 @@
+# Keep the build context small: only the package and entry point are copied.
+*
+!aggregator.py
+!ad_aggregator/
+**/__pycache__

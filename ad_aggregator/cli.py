@@ -84,12 +84,15 @@ def run(args: argparse.Namespace, started: float) -> int:
         top_by_cpa(result.stats, args.top),
     )
 
-    mode = f"parallel ({args.workers} workers)" if parallel else "sequential"
-    print_summary(result, mode, time.perf_counter() - started, (ctr_path, cpa_path))
+    print_summary(result, args.workers if parallel else None, time.perf_counter() - started, (ctr_path, cpa_path))
     return EXIT_OK
 
 
-def print_summary(result: AggregationResult, mode: str, elapsed: float, outputs: tuple[Path, Path]) -> None:
+def print_summary(
+    result: AggregationResult, parallel: int | None, elapsed: float, outputs: tuple[Path, Path]
+) -> None:
+    """Report the run on stderr. `parallel` is the worker count, or None for the sequential path."""
+    mode = f"parallel ({parallel} workers)" if parallel else "sequential"
     def log(line: str = "") -> None:
         print(line, file=sys.stderr)
 
@@ -105,7 +108,10 @@ def print_summary(result: AggregationResult, mode: str, elapsed: float, outputs:
     log(f"campaigns: {len(result.stats)}")
     log(f"mode: {mode}")
     log(f"elapsed: {elapsed:.2f}s")
-    log(f"peak RSS: main {_peak_rss_mb(resource.RUSAGE_SELF):.1f}MB, largest worker {_peak_rss_mb(resource.RUSAGE_CHILDREN):.1f}MB")
+    rss = f"peak RSS: main {_peak_rss_mb(resource.RUSAGE_SELF):.1f}MB"
+    if parallel:
+        rss += f", largest worker {_peak_rss_mb(resource.RUSAGE_CHILDREN):.1f}MB"
+    log(rss)
     log(f"outputs: {outputs[0]}, {outputs[1]}")
 
 

@@ -45,13 +45,16 @@ def test_summary_reports_rows_skips_and_mode(tmp_path, capsys, force_parallel):
     assert "CMP099,2025-01-02,abc,1,1.00,1" in err
     assert "campaigns: 14" in err
     assert "mode: parallel (2 workers)" in err
-    assert "peak RSS:" in err
+    assert "peak RSS: main" in err
+    assert "largest worker" in err
 
 
 def test_small_file_uses_sequential_path(tmp_path, capsys):
     run_main(GOLDEN_INPUT, tmp_path, "--workers", "4")
 
-    assert "mode: sequential" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "mode: sequential" in err
+    assert "largest worker" not in err
 
 
 def test_top_option_limits_rows(tmp_path):

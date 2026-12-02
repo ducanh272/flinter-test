@@ -1,0 +1,164 @@
+=== Benchmark 2026-12-02 15:24:24 +0700
+commit:  5da7c8d
+system:  Darwin 27.0.0 arm64
+cpu:     Apple M1 Pro (8 logical CPUs)
+python:  Python 3.11.5
+input:   ad_data.csv (1043304870 bytes)
+runs:    3 per mode
+
+--- default run 1: .venv/bin/python aggregator.py --input ad_data.csv --output <tmp> 
+rows: 26843544 valid, 0 skipped
+campaigns: 50
+mode: parallel (8 workers)
+elapsed: 5.59s
+peak RSS: main 22.5MB, largest worker 23.2MB
+outputs: /var/folders/4v/8p2c6f1s64v8_2d04d0wr3jm0000gn/T/tmp.K8Yk1HqBCQ/top10_ctr.csv, /var/folders/4v/8p2c6f1s64v8_2d04d0wr3jm0000gn/T/tmp.K8Yk1HqBCQ/top10_cpa.csv
+        5.67 real        33.58 user         1.42 sys
+            24297472  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               28990  page reclaims
+                 193  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               12453  voluntary context switches
+               99348  involuntary context switches
+           621357465  instructions retired
+           293476744  cycles elapsed
+            15598216  peak memory footprint
+
+--- default run 2: .venv/bin/python aggregator.py --input ad_data.csv --output <tmp> 
+rows: 26843544 valid, 0 skipped
+campaigns: 50
+mode: parallel (8 workers)
+elapsed: 5.72s
+peak RSS: main 22.3MB, largest worker 23.1MB
+outputs: /var/folders/4v/8p2c6f1s64v8_2d04d0wr3jm0000gn/T/tmp.K8Yk1HqBCQ/top10_ctr.csv, /var/folders/4v/8p2c6f1s64v8_2d04d0wr3jm0000gn/T/tmp.K8Yk1HqBCQ/top10_cpa.csv
+        5.78 real        33.93 user         1.13 sys
+            24248320  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               29352  page reclaims
+                   7  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   9  voluntary context switches
+               83579  involuntary context switches
+           612976776  instructions retired
+           293656866  cycles elapsed
+            15401584  peak memory footprint
+
+--- default run 3: .venv/bin/python aggregator.py --input ad_data.csv --output <tmp> 
+rows: 26843544 valid, 0 skipped
+campaigns: 50
+mode: parallel (8 workers)
+elapsed: 5.28s
+peak RSS: main 22.3MB, largest worker 23.3MB
+outputs: /var/folders/4v/8p2c6f1s64v8_2d04d0wr3jm0000gn/T/tmp.K8Yk1HqBCQ/top10_ctr.csv, /var/folders/4v/8p2c6f1s64v8_2d04d0wr3jm0000gn/T/tmp.K8Yk1HqBCQ/top10_cpa.csv
+        5.33 real        33.60 user         0.95 sys
+            24395776  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               29109  page reclaims
+                   9  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  11  voluntary context switches
+               52661  involuntary context switches
+           594805451  instructions retired
+           278040233  cycles elapsed
+            15401584  peak memory footprint
+
+--- sequential run 1: .venv/bin/python aggregator.py --input ad_data.csv --output <tmp> --workers 1
+rows: 26843544 valid, 0 skipped
+campaigns: 50
+mode: sequential
+elapsed: 32.26s
+peak RSS: main 21.9MB, largest worker 0.0MB
+outputs: /var/folders/4v/8p2c6f1s64v8_2d04d0wr3jm0000gn/T/tmp.K8Yk1HqBCQ/top10_ctr.csv, /var/folders/4v/8p2c6f1s64v8_2d04d0wr3jm0000gn/T/tmp.K8Yk1HqBCQ/top10_cpa.csv
+       32.31 real        31.16 user         0.64 sys
+            23085056  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2793  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+               24489  involuntary context switches
+        528711366332  instructions retired
+        100592730687  cycles elapsed
+            15041112  peak memory footprint
+
+--- sequential run 2: .venv/bin/python aggregator.py --input ad_data.csv --output <tmp> --workers 1
+rows: 26843544 valid, 0 skipped
+campaigns: 50
+mode: sequential
+elapsed: 32.32s
+peak RSS: main 22.0MB, largest worker 0.0MB
+outputs: /var/folders/4v/8p2c6f1s64v8_2d04d0wr3jm0000gn/T/tmp.K8Yk1HqBCQ/top10_ctr.csv, /var/folders/4v/8p2c6f1s64v8_2d04d0wr3jm0000gn/T/tmp.K8Yk1HqBCQ/top10_cpa.csv
+       32.40 real        31.06 user         0.64 sys
+            23199744  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2783  page reclaims
+                  17  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  97  voluntary context switches
+               22497  involuntary context switches
+        528690723071  instructions retired
+        100712690053  cycles elapsed
+            15122984  peak memory footprint
+
+--- sequential run 3: .venv/bin/python aggregator.py --input ad_data.csv --output <tmp> --workers 1
+rows: 26843544 valid, 0 skipped
+campaigns: 50
+mode: sequential
+elapsed: 33.07s
+peak RSS: main 21.4MB, largest worker 0.0MB
+outputs: /var/folders/4v/8p2c6f1s64v8_2d04d0wr3jm0000gn/T/tmp.K8Yk1HqBCQ/top10_ctr.csv, /var/folders/4v/8p2c6f1s64v8_2d04d0wr3jm0000gn/T/tmp.K8Yk1HqBCQ/top10_cpa.csv
+       33.13 real        31.17 user         0.63 sys
+            22429696  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3670  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               34482  involuntary context switches
+        528782328404  instructions retired
+        100615052103  cycles elapsed
+            14500368  peak memory footprint
+

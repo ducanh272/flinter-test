@@ -8,7 +8,7 @@ A command-line tool that reads a large ad performance CSV (about 1GB, 26.8 milli
 It is written in Python using only the standard library. By default it reads the file in parallel across all CPU cores.
 
 **On the 1GB file:**
-- **About 5.5s** with the default settings on an 8-core Apple M1 Pro (about 32.5s with a single process).
+- **About 5.5s** with the default settings on an 8-core laptop (about 32.5s with a single process).
 - **About 23MB peak memory per process.**
 - The results match an independent check exactly.
 
@@ -87,7 +87,7 @@ campaign_id,total_impressions,total_clicks,total_spend,total_conversions,CTR,CPA
 
 Measured with [`benchmarks/run.sh`](benchmarks/run.sh), 3 runs per mode. The full output is in [`benchmarks/2026-12-02-darwin-arm64.log`](benchmarks/2026-12-02-darwin-arm64.log).
 
-The test machine was an Apple M1 Pro with 8 cores (6 performance and 2 efficiency), macOS, Python 3.11.5. The input was `ad_data.csv` (1,043,304,870 bytes, 26,843,544 rows).
+The test machine has 8 cores (6 performance and 2 efficiency), using Python 3.11.5. The input was `ad_data.csv` (1,043,304,870 bytes, 26,843,544 rows).
 
 | Mode | Time (3 runs) | Peak memory |
 |---|---|---|

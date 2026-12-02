@@ -9,6 +9,7 @@ mis-parsed. The sequential path (--workers 1) keeps full RFC 4180 parsing.
 from __future__ import annotations
 
 import os
+import signal
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
@@ -77,6 +78,12 @@ def aggregate_chunk(path: str | Path, start: int, end: int, idx: ColumnIndex) ->
     return result
 
 
+def _ignore_sigint() -> None:
+    # Ctrl-C reaches the whole process group; only the parent handles it, so
+    # workers do not each print a KeyboardInterrupt traceback.
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+
+
 def aggregate_parallel(path: str | Path, idx: ColumnIndex, start: int, workers: int) -> AggregationResult:
     """Aggregate the data section with a process pool and merge the per-chunk results.
 
@@ -87,7 +94,7 @@ def aggregate_parallel(path: str | Path, idx: ColumnIndex, start: int, workers: 
     if not chunks:
         return AggregationResult()
 
-    executor = ProcessPoolExecutor(max_workers=min(workers, len(chunks)))
+    executor = ProcessPoolExecutor(max_workers=min(workers, len(chunks)), initializer=_ignore_sigint)
     try:
         futures = [executor.submit(aggregate_chunk, path, lo, hi, idx) for lo, hi in chunks]
         results = [future.result() for future in as_completed(futures)]

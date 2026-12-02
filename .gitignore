@@ -1,0 +1,13 @@
+# Input data (1GB, not committed)
+ad_data.csv
+ad_data.csv.zip
+
+# Temporary output from atomic writes
+results/*.tmp
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
